@@ -1,4 +1,4 @@
-import { Context, Next } from 'hono';
+import type { Context, Next } from 'hono';
 import { verify } from 'jsonwebtoken';
 import { env } from '../config/env';
 import { errorResponse } from '../utils/helpers/responseFormatter';

@@ -1,14 +1,14 @@
-import { Context } from 'hono';
+import type { Context } from 'hono';
 import { db } from '../db';
 import { notifications, notificationPreferences, deviceTokens } from '../db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { successResponse, errorResponse } from '../utils/helpers/responseFormatter';
-import { JWTPayload } from '../middleware/auth';
+import type { JWTPayload } from '../middleware/auth';
 import {
   sendNotificationSchema,
   updateNotificationPreferencesSchema,
   registerDeviceTokenSchema,
-  SendNotificationInput,
+  // SendNotificationInput,
 } from '../schemas/notification';
 
 export const notificationController = {
