@@ -40,3 +40,24 @@ export const deviceTokens = pgTable('device_tokens', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
+
+export const emailTemplates = pgTable('email_templates', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: varchar('name', { length: 100 }).notNull().unique(), // 'welcome', 'otp', 'order_confirmation', etc.
+  subject: varchar('subject', { length: 255 }).notNull(),
+  htmlBody: text('html_body').notNull(), // HTML template with {{variable}} placeholders
+  textBody: text('text_body'), // Plain text version
+  variables: jsonb('variables'), // Array of required variables: ['otp', 'username', etc.]
+  isActive: boolean('is_active').default(true).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const userEmails = pgTable('user_emails', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().unique(),
+  email: varchar('email', { length: 255 }).notNull(),
+  isVerified: boolean('is_verified').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});

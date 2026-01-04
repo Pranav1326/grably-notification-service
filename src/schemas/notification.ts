@@ -8,6 +8,9 @@ export const sendNotificationSchema = z.object({
   type: z.enum(['push', 'email', 'sms', 'in-app']).default('push'),
   priority: z.enum(['low', 'normal', 'high', 'urgent']).default('normal'),
   data: z.record(z.any()).optional(),
+  // For email notifications with templates
+  templateName: z.string().optional(), // e.g., 'welcome', 'otp', 'order_confirmation'
+  templateVariables: z.record(z.any()).optional(), // e.g., { otp: '123456', username: 'John' }
 }).refine(data => data.userId || data.userIds, {
   message: 'Either userId or userIds must be provided',
 });

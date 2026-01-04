@@ -4,7 +4,9 @@ import { logger } from 'hono/logger';
 import { prettyJSON } from 'hono/pretty-json';
 import { env } from './config/env';
 import notificationRoutes from './routes/notification.routes';
+import emailRoutes from './routes/email.routes';
 import { errorResponse } from './utils/helpers/responseFormatter';
+import { emailHelper } from './utils/helpers/emailHelper';
 
 const app = new Hono();
 
@@ -39,6 +41,7 @@ app.get('/health', (c) => {
 
 // API routes
 app.route('/api/notifications', notificationRoutes);
+app.route('/api/email', emailRoutes);
 
 // 404 handler
 app.notFound((c) => {
@@ -58,6 +61,11 @@ const host = env.HOST;
 console.log(`🚀 Grably Notification Service starting...`);
 console.log(`📝 Environment: ${env.NODE_ENV}`);
 console.log(`🌐 Server running at http://${host}:${port}`);
+
+// Verify email connection on startup (non-blocking)
+emailHelper.verifyConnection().catch((err) => {
+  console.warn('⚠️  Email verification failed:', err.message);
+});
 
 export default {
   port,

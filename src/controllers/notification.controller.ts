@@ -10,6 +10,7 @@ import {
   registerDeviceTokenSchema,
   // SendNotificationInput,
 } from '../schemas/notification';
+import { notificationDispatcher } from '../utils/helpers/notificationDispatcher';
 
 export const notificationController = {
   // Send notification
@@ -20,6 +21,7 @@ export const notificationController = {
 
       const userIds = validatedData.userIds || (validatedData.userId ? [validatedData.userId] : []);
 
+      // Store notifications in database
       const notificationsToCreate = userIds.map(userId => ({
         userId,
         title: validatedData.title,
@@ -35,11 +37,35 @@ export const notificationController = {
         .values(notificationsToCreate)
         .returning();
 
+      // Dispatch notifications based on user preferences
+      const dispatchResults = new Map();
+      
+      for (const userId of userIds) {
+        const results = await notificationDispatcher.dispatch({
+          userId,
+          title: validatedData.title,
+          body: validatedData.body,
+          type: validatedData.type,
+          templateName: validatedData.templateName,
+          templateVariables: validatedData.templateVariables,
+          data: validatedData.data,
+        });
+        
+        dispatchResults.set(userId, results);
+      }
+
+      // Convert Map to object for JSON response
+      const dispatchResultsObj: Record<string, any> = {};
+      dispatchResults.forEach((value, key) => {
+        dispatchResultsObj[key] = value;
+      });
+
       return successResponse(
         c,
         {
           count: createdNotifications.length,
           notifications: createdNotifications,
+          dispatchResults: dispatchResultsObj,
         },
         'Notifications sent successfully',
         201
