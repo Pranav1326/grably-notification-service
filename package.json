@@ -17,6 +17,7 @@
   "license": "MIT",
   "dependencies": {
     "@hono/node-server": "^1.8.0",
+    "axios": "^1.13.2",
     "dotenv": "^16.4.1",
     "drizzle-orm": "^0.33.0",
     "hono": "^4.0.0",

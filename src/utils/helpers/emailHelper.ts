@@ -32,7 +32,7 @@ class EmailHelper {
 
   private initializeTransporter() {
     try {
-      if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_REFRESH_TOKEN) {
+      if (!env.EMAIL_USER || !env.EMAIL_PASSWORD) {
         console.warn('⚠️  Email credentials not configured. Email notifications will be skipped.');
         return;
       }
@@ -40,11 +40,8 @@ class EmailHelper {
       this.transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
-          type: 'OAuth2',
-          user: env.EMAIL_FROM,
-          clientId: env.GOOGLE_CLIENT_ID,
-          clientSecret: env.GOOGLE_CLIENT_SECRET,
-          refreshToken: env.GOOGLE_REFRESH_TOKEN,
+          user: env.EMAIL_USER,
+          pass: env.EMAIL_PASSWORD,
         },
       });
 

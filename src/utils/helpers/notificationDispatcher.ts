@@ -2,6 +2,7 @@ import { db } from '../../db';
 import { notificationPreferences, userEmails } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 import { emailHelper } from './emailHelper';
+import { authService } from '../../services/authService';
 
 interface NotificationPayload {
   userId: string;
@@ -57,6 +58,19 @@ class NotificationDispatcher {
   }
 
   /**
+   * Get user email address
+   */
+  private async getUserEmail(userId: string): Promise<string | null> {
+    try {
+      const userEmail = await authService.getUserEmail(userId);
+      return userEmail;
+    } catch (err) {
+      console.error('❌ Error fetching user email:', err);
+      return null;
+    }
+  }
+  
+  /**
    * Send push notification
    */
   private async sendPushNotification(payload: NotificationPayload): Promise<NotificationResult> {
@@ -84,9 +98,9 @@ class NotificationDispatcher {
    */
   private async sendEmailNotification(payload: NotificationPayload): Promise<NotificationResult> {
     try {
-      const hasEmail = await this.userHasEmail(payload.userId);
+      const userEmail = await this.getUserEmail(payload.userId);
       
-      if (!hasEmail) {
+      if (!userEmail) {
         console.warn('⚠️  User has no email registered');
         return {
           success: false,
@@ -103,26 +117,17 @@ class NotificationDispatcher {
           variables: payload.templateVariables,
         });
       } else {
-        // Send basic email
-        const userEmailData = await db
-          .select()
-          .from(userEmails)
-          .where(eq(userEmails.userId, payload.userId))
-          .limit(1);
-
-        if (userEmailData && userEmailData.length > 0) {
-          await emailHelper.sendEmail({
-            to: userEmailData[0].email,
-            subject: payload.title,
-            html: `
-              <div style="font-family: Arial, sans-serif; padding: 20px;">
-                <h2>${payload.title}</h2>
-                <p>${payload.body}</p>
-              </div>
-            `,
-            text: `${payload.title}\n\n${payload.body}`,
-          });
-        }
+        await emailHelper.sendEmail({
+          to: userEmail,
+          subject: payload.title,
+          html: `
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+              <h2>${payload.title}</h2>
+              <p>${payload.body}</p>
+            </div>
+          `,
+          text: `${payload.title}\n\n${payload.body}`,
+        });
       }
 
       console.log('✅ Email notification sent');
