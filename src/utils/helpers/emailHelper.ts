@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 import { env } from '../../config/env';
 import { db } from '../../db';
-import { emailTemplates, userEmails } from '../../db/schema';
+import { emailTemplates } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 
 interface EmailOptions {
@@ -89,23 +89,6 @@ class EmailHelper {
   }
 
   /**
-   * Get user email from database
-   */
-  private async getUserEmail(userId: string): Promise<string> {
-    const userEmail = await db
-      .select()
-      .from(userEmails)
-      .where(eq(userEmails.userId, userId))
-      .limit(1);
-
-    if (!userEmail || userEmail.length === 0) {
-      throw new Error(`Email not found for user: ${userId}`);
-    }
-
-    return userEmail[0].email;
-  }
-
-  /**
    * Send a basic email
    */
   async sendEmail(options: EmailOptions): Promise<boolean> {
@@ -143,7 +126,7 @@ class EmailHelper {
 
     try {
       // Get user email
-      const userEmail = await this.getUserEmail(options.userId);
+      const userEmail = options.userId;
 
       // Get template
       const template = await this.getTemplate(options.templateName);

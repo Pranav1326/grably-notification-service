@@ -19,7 +19,6 @@ export async function authMiddleware(c: Context, next: Next) {
     }
 
     const token = authHeader.substring(7);
-
     try {
       const decoded = verify(token, env.JWT_SECRET) as JWTPayload;
       c.set('user', decoded);

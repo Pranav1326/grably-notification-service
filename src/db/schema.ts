@@ -1,5 +1,23 @@
 import { pgTable, uuid, varchar, text, timestamp, boolean, jsonb } from 'drizzle-orm/pg-core';
 
+export const notificationTypes = pgTable('notification_types', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: varchar('name', { length: 50 }).notNull().unique(), // 'push', 'email', 'sms', 'in-app'
+  description: text('description'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const notificationMessages = pgTable('notification_messages', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  notification_type: uuid('notification_type').notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  body: text('body').notNull(),
+  templateVariables: jsonb('template_variables'), // Array of variable names used in the template
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 export const notifications = pgTable('notifications', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull(),
@@ -49,15 +67,6 @@ export const emailTemplates = pgTable('email_templates', {
   textBody: text('text_body'), // Plain text version
   variables: jsonb('variables'), // Array of required variables: ['otp', 'username', etc.]
   isActive: boolean('is_active').default(true).notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
-
-export const userEmails = pgTable('user_emails', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id').notNull().unique(),
-  email: varchar('email', { length: 255 }).notNull(),
-  isVerified: boolean('is_verified').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

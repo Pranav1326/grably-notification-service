@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { authMiddleware } from '../middleware/auth';
 import { notificationController } from '../controllers/notification.controller';
+import { adminNotificationController } from '../controllers/admin.notification.controller';
 
 const notificationRoutes = new Hono();
 
@@ -25,4 +26,10 @@ notificationRoutes.put('/preferences/me', authMiddleware, notificationController
 notificationRoutes.post('/devices/register', authMiddleware, notificationController.registerDeviceToken);
 notificationRoutes.get('/devices/me', authMiddleware, notificationController.getDeviceTokens);
 
+// Admin routes for managing notifications
+notificationRoutes.get('/admin/types', adminNotificationController.getNotificationTypes);
+notificationRoutes.get('/admin/types/:id', adminNotificationController.getNotificationType);
+notificationRoutes.post('/admin/types', adminNotificationController.createNotificationType);
+notificationRoutes.put('/admin/types/:id', adminNotificationController.updateNotificationType);
+notificationRoutes.delete('/admin/types/:id', adminNotificationController.deleteNotificationType);
 export default notificationRoutes;
