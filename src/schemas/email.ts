@@ -18,12 +18,5 @@ export const updateEmailTemplateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const createUserEmailSchema = z.object({
-  userId: z.string().uuid(),
-  email: z.string().email(),
-  isVerified: z.boolean().default(false),
-});
-
 export type CreateEmailTemplateInput = z.infer<typeof createEmailTemplateSchema>;
 export type UpdateEmailTemplateInput = z.infer<typeof updateEmailTemplateSchema>;
-export type CreateUserEmailInput = z.infer<typeof createUserEmailSchema>;

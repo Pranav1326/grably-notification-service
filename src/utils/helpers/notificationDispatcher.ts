@@ -1,5 +1,5 @@
 import { db } from '../../db';
-import { notificationPreferences, userEmails } from '../../db/schema';
+import { notificationPreferences } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 import { emailHelper } from './emailHelper';
 import { authService } from '../../services/authService';
@@ -42,19 +42,6 @@ class NotificationDispatcher {
     }
 
     return preferences[0];
-  }
-
-  /**
-   * Check if user has an email registered
-   */
-  private async userHasEmail(userId: string): Promise<boolean> {
-    const userEmail = await db
-      .select()
-      .from(userEmails)
-      .where(eq(userEmails.userId, userId))
-      .limit(1);
-
-    return userEmail && userEmail.length > 0;
   }
 
   /**
@@ -199,14 +186,6 @@ class NotificationDispatcher {
     try {
       // Get user preferences
       const preferences = await this.getUserPreferences(payload.userId);
-
-      console.log(`📢 Dispatching notification for user ${payload.userId}`);
-      console.log(`   Preferences:`, {
-        push: preferences.pushEnabled,
-        email: preferences.emailEnabled,
-        sms: preferences.smsEnabled,
-        inApp: preferences.inAppEnabled,
-      });
 
       // Send notifications based on preferences and type
       switch (payload.type) {

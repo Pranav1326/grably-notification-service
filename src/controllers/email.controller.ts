@@ -1,12 +1,11 @@
 import type { Context } from 'hono';
 import { db } from '../db';
-import { emailTemplates, userEmails } from '../db/schema';
+import { emailTemplates } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import { successResponse, errorResponse } from '../utils/helpers/responseFormatter';
 import {
   createEmailTemplateSchema,
   updateEmailTemplateSchema,
-  createUserEmailSchema,
 } from '../schemas/email';
 
 export const emailController = {
@@ -110,70 +109,6 @@ export const emailController = {
       return successResponse(c, null, 'Email template deleted successfully');
     } catch (error) {
       return errorResponse(c, 'Failed to delete email template', error, 500);
-    }
-  },
-
-  // Create or update user email
-  async createUserEmail(c: Context) {
-    try {
-      const body = await c.req.json();
-      const validatedData = createUserEmailSchema.parse(body);
-
-      // Check if user email already exists
-      const existing = await db
-        .select()
-        .from(userEmails)
-        .where(eq(userEmails.userId, validatedData.userId))
-        .limit(1);
-
-      if (existing && existing.length > 0) {
-        // Update existing
-        const updated = await db
-          .update(userEmails)
-          .set({
-            email: validatedData.email,
-            isVerified: validatedData.isVerified,
-            updatedAt: new Date(),
-          })
-          .where(eq(userEmails.userId, validatedData.userId))
-          .returning();
-
-        return successResponse(c, updated[0], 'User email updated successfully');
-      }
-
-      // Create new
-      const created = await db
-        .insert(userEmails)
-        .values(validatedData)
-        .returning();
-
-      return successResponse(c, created[0], 'User email created successfully', 201);
-    } catch (error: any) {
-      if (error.name === 'ZodError') {
-        return errorResponse(c, 'Validation failed', error.errors, 400);
-      }
-      return errorResponse(c, 'Failed to create user email', error, 500);
-    }
-  },
-
-  // Get user email
-  async getUserEmail(c: Context) {
-    try {
-      const userId = c.req.param('userId');
-
-      const userEmail = await db
-        .select()
-        .from(userEmails)
-        .where(eq(userEmails.userId, userId))
-        .limit(1);
-
-      if (!userEmail || userEmail.length === 0) {
-        return errorResponse(c, 'User email not found', undefined, 404);
-      }
-
-      return successResponse(c, userEmail[0]);
-    } catch (error) {
-      return errorResponse(c, 'Failed to fetch user email', error, 500);
     }
   },
 };
