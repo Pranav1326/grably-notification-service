@@ -107,4 +107,101 @@ export const adminNotificationController = {
       return errorResponse(c, 'Failed to fetch notification types', 500);
     }
   },
+
+  async getNotificationMessages (c: Context) {
+    try {
+      const [messages] = await db
+        .select()
+        .from(notificationMessages)
+        .orderBy(desc(notificationMessages.createdAt));
+      
+      return successResponse(c, { messages });
+    } catch (error) {
+      return errorResponse(c, 'Failed to fetch notification messages', 500);
+    }
+  },
+
+  async getNotificationMessage (c: Context) {
+    try {
+      const messageId = c.req.param('id');
+      const [message] = await db
+        .select()
+        .from(notificationMessages)
+        .where(eq(notificationMessages.id, messageId))
+        .limit(1);
+      
+      if (!message) {
+        return errorResponse(c, 'Notification message not found', 404);
+      }
+      
+      return successResponse(c, { message });
+    } catch (error) {
+      return errorResponse(c, 'Failed to fetch notification message', 500);
+    }
+  },
+
+  async createNotificationMessage (c: Context) {
+    try {
+      const { notification_type, title, body, templateVariables } = await c.req.json();
+      
+      const [newMessage] = await db
+        .insert(notificationMessages)
+        .values({ notification_type, title, body, templateVariables })
+        .returning();
+      
+      return successResponse(c, { message: newMessage });
+    } catch (error) {
+      return errorResponse(c, 'Failed to create notification message', 500);
+    }
+  },
+
+  async updateNotificationMessage (c: Context) {
+    try {
+      const { id } = c.req.param();
+      const { notification_type, title, body, templateVariables } = await c.req.json();
+      
+      const [message] = await db
+        .select()
+        .from(notificationMessages)
+        .where(eq(notificationMessages.id, id))
+        .limit(1);
+      
+      if (!message) {
+        return errorResponse(c, 'Notification message not found', 404);
+      }
+      
+      const [updatedMessage] = await db
+        .update(notificationMessages)
+        .set({ notification_type, title, body, templateVariables })
+        .where(eq(notificationMessages.id, id))
+        .returning();
+      
+      return successResponse(c, { message: updatedMessage });
+    } catch (error) {
+      return errorResponse(c, 'Failed to update notification message', 500);
+    }
+  },
+
+  async deleteNotificationMessage (c: Context) {
+    try {
+      const { id } = c.req.param();
+      const [message] = await db
+        .select()
+        .from(notificationMessages)
+        .where(eq(notificationMessages.id, id))
+        .limit(1);
+      
+      if (!message) {
+        return errorResponse(c, 'Notification message not found', 404);
+      }
+      
+      await db
+        .delete(notificationMessages)
+        .where(eq(notificationMessages.id, id));
+      
+      return successResponse(c, { message: 'Notification message deleted successfully' });
+    } catch (error) {
+      return errorResponse(c, 'Failed to delete notification message', 500);
+    }
+  },
 }

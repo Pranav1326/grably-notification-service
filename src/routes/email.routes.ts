@@ -11,8 +11,4 @@ emailRoutes.get('/templates/:name', emailController.getTemplateByName);
 emailRoutes.put('/templates/:name', emailController.updateTemplate);
 emailRoutes.delete('/templates/:name', emailController.deleteTemplate);
 
-// User email management
-emailRoutes.post('/users', emailController.createUserEmail);
-emailRoutes.get('/users/:userId', emailController.getUserEmail);
-
 export default emailRoutes;
